@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xinman Liu · AI agents for careful data work</title>
+<meta name="description" content="Portfolio of Xinman Liu: AI agents for data work, with architecture, real results and lessons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a portfolio shown to hiring managers
+   IDEA a statistics office's data-flow chart: one route, stations, a check at every step
+   PICTURE the pipeline drawn as a route of seven stations, the validator agent marked in orange
+   COLOUR light sky-blue ground (her request), navy ink, working blue, orange for what the agent catches
+   TYPE Outfit 600 display + Inter text
+   LAYOUT laptop: name left, intro right, route full width beneath; phone: stacked, route turns vertical */
+:root{color-scheme:light dark;
+  --bg:light-dark(#dcedfb,#0b1726);
+  --panel:light-dark(#ffffff,#12233a);
+  --ink:light-dark(#10223a,#e6eef7);
+  --ink-2:light-dark(#3f5670,#a9bbd0);
+  --rule:light-dark(#b9d6ef,#24405f);
+  --blue:light-dark(#1f6fb8,#5aa9ec);
+  --blue-ink:light-dark(#165a99,#8cc4f4);
+  --orange:light-dark(#e2620f,#ff8a3d);
+  --track:light-dark(#e6f0f9,#1b3150);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,.n{font-family:Outfit,Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+h1{font-size:clamp(40px,6vw,60px);margin:0 0 14px}
+h2{font-size:clamp(30px,4vw,42px);margin:0 0 10px}
+h3{font-size:24px;margin:0 0 12px}
+h4{font-size:18px;margin:0 0 4px}
+p{margin:0 0 14px}
+a{color:var(--blue-ink);text-underline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.lede{font-size:clamp(18px,2vw,21px);line-height:1.45;color:var(--ink)}
+.muted{color:var(--ink-2)}
+
+/* Header */
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.links a{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:var(--panel);border:1px solid var(--rule);font-weight:600;text-decoration:none;color:var(--ink)}
+.links a:hover{border-color:var(--blue);color:var(--blue-ink)}
+.links svg{width:18px;height:18px;fill:currentColor}
+
+/* Project head */
+.proj{border-top:1px solid var(--rule)}
+.phead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
+.meta{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:8px;font-size:15px;color:var(--ink-2)}
+.meta li{padding-left:18px;position:relative}
+.meta li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+
+/* Route picture */
+.route{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;position:relative}
+.route::before{content:"";position:absolute;left:23px;right:calc((100% - 72px)/7 - 23px);top:21px;height:4px;border-radius:2px;background:var(--blue);opacity:.35}
+.route li{position:relative;display:flex;flex-direction:column;gap:8px}
+.dot{width:46px;height:46px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:600 18px Outfit,Inter,sans-serif;border:4px solid var(--bg);position:relative}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;flex:1}
+.card b{display:block;font-family:Outfit,Inter,sans-serif;font-size:18px;font-weight:600;margin-bottom:4px}
+.card small{display:block;font-size:14px;line-height:1.45;color:var(--ink-2)}
+.route .agent .dot{background:var(--orange)}
+.route .agent .card{border:2px solid var(--orange)}
+.pill{display:inline-block;font:600 13px Inter,sans-serif;color:#fff;background:var(--orange);border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:2px}
+.rails{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.rails div{border:1.5px dashed var(--blue);border-radius:10px;padding:12px 16px;font-size:15px}
+.rails b{display:block}
+
+/* Text blocks */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
+.choice{background:var(--panel);border-left:5px solid var(--orange);border-radius:0 10px 10px 0;padding:18px 22px}
+.choice p:last-child{margin:0}
+
+/* Results */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin:18px 0 0}
+.tile{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 18px}
+.tile .n{font-size:clamp(34px,4vw,44px);color:var(--blue-ink);white-space:nowrap}
+.tile.hot .n{color:var(--orange)}
+.tile .l{font-size:15px;margin-top:6px}
+.tile .s{font-size:13px;color:var(--ink-2);margin-top:8px}
+.chart{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:20px 22px;margin:14px 0 0}
+.chart .sub{font-size:14px;color:var(--ink-2);margin-bottom:16px}
+.bars{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.bars li{display:grid;grid-template-columns:9.5rem minmax(0,1fr) 3rem;align-items:center;gap:12px;font-size:15px}
+.track{height:18px;background:var(--track);border-radius:0 4px 4px 0}
+.bar{display:block;height:100%;background:var(--blue);border-radius:0 4px 4px 0;min-width:3px}
+.bars li:first-child .bar{background:var(--orange)}
+.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.why{grid-column:2 / -1;font-size:13.5px;color:var(--ink-2);margin-top:-8px}
+
+/* Lessons */
+.lessons{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.lessons li{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 20px}
+.lessons b{display:block;font-family:Outfit,Inter,sans-serif;font-size:19px;font-weight:600;line-height:1.3;margin-bottom:6px}
+.limits{border:1.5px dashed var(--blue);border-radius:10px;padding:16px 20px}
+.limits ul{margin:0;padding-left:20px}
+.limits li{margin-bottom:6px}
+.code{margin-top:18px}
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--ink-2)}
+footer p{margin:0}
+
+@media(max-width:980px){
+  .route{grid-template-columns:minmax(0,1fr);gap:10px}
+  .route::before{left:21px;right:auto;top:20px;bottom:20px;width:4px;height:auto}
+  .route li{flex-direction:row;align-items:flex-start;gap:14px}
+  .dot{flex:none}
+}
+@media(max-width:760px){
+  .top,.phead,.two,.rails{grid-template-columns:minmax(0,1fr)}
+  .bars li{grid-template-columns:7rem minmax(0,1fr) 2.6rem;gap:8px}
+}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1>Xinman Liu</h1>
+      <p class="lede" style="margin:0">Economist and statistician. I design AI agents for data work that has to be right, and I build them to check their own output.</p>
+    </div>
+    <div>
+      <p style="margin:0">Six years in official statistics at FAO taught me that a number is only as good as its validation. I bring the same habit to AI agents: rules where rules work, a model where reading is needed, and a check at every step.</p>
+      <div class="links">
+        <a href="https://github.com/xinman-liu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.530 5.47 7.590.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.010.37-2.530-.49-2.690-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+        <a href="https://www.linkedin.com/in/linda-liu-8713851a8/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 1.15C0 .52.52 0 1.18 0h13.64C15.48 0 16 .52 16 1.15v13.7c0 .63-.52 1.15-1.18 1.15H1.18C.52 16 0 15.48 0 14.85V1.15zm4.94 12.24V6.17H2.54v7.22h2.4zM3.74 5.18c.84 0 1.36-.55 1.36-1.250-.02-.71-.52-1.25-1.35-1.25-.82 0-1.36.54-1.36 1.25 0 .7.52 1.25 1.33 1.25h.02zm4.91 8.21V9.36c0-.22.02-.43.08-.59.17-.43.57-.88 1.23-.88.87 0 1.22.66 1.22 1.64v3.86h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.27 0-1.84.7-2.16 1.19v.03h-.02l.02-.03V6.17h-2.4c.03.68 0 7.22 0 7.22h2.4z"/></svg>LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<article id="un-job-agent">
+
+  <section class="band proj">
+    <div class="wrap">
+      <div class="phead">
+        <div>
+          <h2>UN Job Agent</h2>
+          <p class="lede">An agentic pipeline that finds UN internships a candidate is actually eligible for.</p>
+          <ul class="meta">
+            <li>In weekly use by one real user since July 2026</li>
+            <li>Designed and directed by me, built with Claude Code</li>
+          </ul>
+        </div>
+        <div>
+          <h3>The problem</h3>
+          <p style="margin:0">UN and international-organisation postings are spread over a dozen career sites, each with its own format. The deal-breakers sit deep in the text: nationality clauses, required languages, enrolment windows. A posting shown as "apply" when the candidate is not eligible costs hours of wasted application work.</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:36px">How it works</h3>
+      <ol class="route" aria-label="Pipeline stages, in order">
+        <li><span class="dot">1</span><div class="card"><b>Scrape</b><small>12 career sources, every Monday, unattended</small></div></li>
+        <li><span class="dot">2</span><div class="card"><b>Rule gate</b><small>Drops clear ineligibility, such as nationals-only clauses and required languages</small></div></li>
+        <li><span class="dot">3</span><div class="card"><b>Score</b><small>Fit × Winnability: "apply first", "worth a look", "consider"</small></div></li>
+        <li><span class="dot">4</span><div class="card"><b>Deduplicate</b><small>Same job on several sites: the organisation's own posting beats the aggregator copy</small></div></li>
+        <li><span class="dot">5</span><div class="card"><b>Tracker</b><small>New rows go into a shared sheet, tagged "pending"</small></div></li>
+        <li class="agent"><span class="dot">6</span><div class="card"><b>Validator agent <span class="pill">LLM</span></b><small>Claude reads each live posting and can only pass, fail, or ask the human a yes/no question</small></div></li>
+        <li><span class="dot">7</span><div class="card"><b>Report</b><small>Email with the validated jobs and any open questions</small></div></li>
+      </ol>
+      <div class="rails">
+        <div><b>Self-checks at every stage</b>A canary test before each run, alerts on collapsed listing counts, and a read-back after every write.</div>
+        <div><b>Daily watchdog</b>A separate job emails me if no weekly run has finished in 8 days.</div>
+      </div>
+      <div class="choice" style="margin-top:14px">
+        <p><b>Key design choice.</b> Rules are cheap but always incomplete. The agent costs more, but it reads the text. So rules filter first, and nothing reaches the user until the agent has read the live posting. The agent can use only two tools. The fetch tool refuses empty or error pages, so the agent cannot judge a posting it has not read.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band proj">
+    <div class="wrap">
+      <h3>Results</h3>
+      <p class="muted" style="margin:0">All figures come from the pipeline's own run logs and rejection log, July to November 2026.</p>
+      <div class="tiles">
+        <div class="tile hot"><div class="n">339</div><div class="l">postings stopped by the validator after they had passed the rules</div><div class="s">30 Jul – 30 Nov 2026 · rejection log</div></div>
+        <div class="tile"><div class="n">140–189</div><div class="l">listings scanned per weekly run, from up to 12 sources</div><div class="s">runs of 26 Oct – 30 Nov 2026 · run log</div></div>
+        <div class="tile"><div class="n">≈ $0.17</div><div class="l">per posting validated: 97 postings in 21 minutes, $16.28 at API prices</div><div class="s">24 Oct 2026 batch · validator log · runs on a flat subscription</div></div>
+        <div class="tile"><div class="n">4 of 9</div><div class="l">validator sessions cut off by a dropped connection. Unread rows stay pending for a retry or the next run, never guessed</div><div class="s">e.g. 30 Nov: 36 pending → 0 on the 2nd attempt · validator log</div></div>
+      </div>
+
+      <figure class="chart" aria-labelledby="chart-title" style="margin-inline:0">
+        <h4 id="chart-title">Why the 339 postings were stopped</h4>
+        <div class="sub">Postings that passed the rules and the score, then failed when the agent read them · 30 Jul – 30 Nov 2026</div>
+        <ul class="bars">
+          <li title="Eligibility: 149 of 339 (44%)"><span>Not eligible</span><span class="track"><span class="bar" style="width:100%"></span></span><span class="v">149</span>
+            <span class="why">e.g. six internships open only to citizens of the member states of one bank, a clause no rule listed</span></li>
+          <li title="Duplicate: 118 of 339 (35%)"><span>Duplicate</span><span class="track"><span class="bar" style="width:79.2%"></span></span><span class="v">118</span></li>
+          <li title="Relevance: 56 of 339 (17%)"><span>Not relevant</span><span class="track"><span class="bar" style="width:37.6%"></span></span><span class="v">56</span></li>
+          <li title="Other: 13 of 339 (4%), 12 of them deadline passed"><span>Deadline passed</span><span class="track"><span class="bar" style="width:8.7%"></span></span><span class="v">13</span>
+            <span class="why">12 deadlines passed before validation, 1 removed by the user</span></li>
+          <li title="Field errors: 3 of 339 (1%)"><span>Wrong details</span><span class="track"><span class="bar" style="width:2%"></span></span><span class="v">3</span>
+            <span class="why">e.g. duty station stored as Nairobi, live posting says Geneva</span></li>
+        </ul>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band proj">
+    <div class="wrap two">
+      <div>
+        <h3>Lessons</h3>
+        <ol class="lessons">
+          <li><b>A crash before the alert code is silent.</b>From 17 August to 19 October 2026, every weekly run crashed at the export step, on an API rate limit, and sent no email. Recovery found 78 missed postings. The fix: batched writes, retries, an alert on failure, and a separate daily watchdog. It worked on 23 November: the network was down, the run failed, and the watchdog sent an alert every day from 25 November until the run recovered on 30 November.</li>
+          <li><b>"Don't judge unread postings" must be enforced by the tool, not the prompt.</b>The agent once passed a posting whose description came back empty, judging from its metadata. Now the fetch tool refuses empty or error pages.</li>
+          <li><b>Parsers fail into plausible output.</b>Two scrapers produced garbled rows without raising an error. Each stage now checks counts and known cases, because "ran without errors" is not "correct".</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Limits</h3>
+        <div class="limits">
+          <ul>
+            <li>The validator's accuracy has not yet been measured against a hand-labelled set.</li>
+            <li>One real user so far.</li>
+            <li>Sites block scrapers: the main aggregator returned 403 in 2 of the last 3 completed runs.</li>
+            <li>It runs on a personal subscription, so usage limits cap how much it can validate in one run.</li>
+          </ul>
+        </div>
+        <p class="code"><b>Code:</b> private. I am happy to walk through the architecture and the logs on request.</p>
+      </div>
+    </div>
+  </section>
+
+</article>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Figures checked against the source logs on 3 December 2026. This page was built with Claude Code.</p>
+  </div>
+</footer>
+
+</body>
+</html>
